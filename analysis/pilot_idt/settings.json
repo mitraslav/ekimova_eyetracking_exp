@@ -1,0 +1,15 @@
+{
+  "source": "pilot.json",
+  "source_status": "completed",
+  "post_validation_status": "completed",
+  "quality_flags": [
+    "viewport_resized"
+  ],
+  "min_ms": 100,
+  "dispersion_px": 60,
+  "max_gap_ms": 75,
+  "dispersion": "range_x + range_y (CSS px)",
+  "aoi_rule": "centroid in strict target AOI at nearest sample to temporal midpoint",
+  "time_reference": "browser callback; from error onset; duration=last-first",
+  "exploratory": true
+}
