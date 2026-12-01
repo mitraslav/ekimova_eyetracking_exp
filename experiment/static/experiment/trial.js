@@ -1,8 +1,10 @@
 
 (async function () {
   'use strict';
+
   const config = window.EXPERIMENT;
   const $ = id => document.getElementById(id);
+
   const calibrationScreen = $('calibration-screen');
   const calibrationStatus = $('calibration-status');
   const trialPage = $('trial');
@@ -21,6 +23,7 @@
   const CALIBRATION_POINT_COUNT = 15;
   const VALIDATION_SETTLE_MS = 600;
   const VALIDATION_RECORD_MS = 1500;
+
   const VALIDATION_POINTS = [
     [25,25],[75,25],[50,50],[25,75],[75,75]
   ];
@@ -884,7 +887,9 @@
 
     action(card,'Скачать JSON',downloadBackup);
 
-    action(card,'Перейти к пробам',()=>{
+    // NEW: Show task instructions after pre-validation.
+
+    action(card,'Перейти к инструкции',()=>{
 
       if(state!=='validation_summary')return;
 
@@ -892,13 +897,32 @@
 
       run.selected_for_trials=true;
 
-      state='fixation';
+      state='task_instructions';
 
-      validationPanel.remove();
+      const instruction=validationCard(
+        'ИНСТРУКЦИЯ\n\n' +
+        'Вам будут показаны веб-формы.\n\n' +
+        'После нажатия «Продолжить» появится сообщение об ошибке.\n\n' +
+        'Ваша задача — как можно быстрее определить, какое поле необходимо исправить, и нажать на это поле.\n\n' +
+        'Смотрите на экран естественным образом и по возможности сохраняйте положение головы.'
+      );
 
-      validationPanel=null;
+      run.task_instruction_started_ms=performance.now();
 
-      startTrial(currentTrial).catch(fail);
+      action(instruction,'Начать эксперимент',()=>{
+
+        if(state!=='task_instructions')return;
+
+        run.task_instruction_ended_ms=performance.now();
+
+        state='fixation';
+
+        validationPanel.remove();
+
+        validationPanel=null;
+
+        startTrial(currentTrial).catch(fail);
+      });
     });
   }
 
